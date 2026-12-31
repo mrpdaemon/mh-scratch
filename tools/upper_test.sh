@@ -20,7 +20,12 @@ check() {
   fi
 }
 
-check "upper case" $'HELLO, WORLD 42\nFOO BAR' "$("$upper_sh" "$fixture" 2>&1)"
+status=0
+"$upper_sh" "$fixture" > "$out" 2> "$err" || status=$?
+check "upper case: exit status" 0 "$status"
+# The trailing "." keeps $(...) from stripping the final newlines.
+check "upper case: stdout" $'HELLO, WORLD 42\nFOO BAR\n.' "$(cat "$out"; echo .)"
+check "upper case: stderr" "" "$(< "$err")"
 
 check_usage_error() {
   local name=$1 status=0
